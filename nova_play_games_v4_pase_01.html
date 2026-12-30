@@ -1,0 +1,1849 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nova PLAY GAMES V4 — Pase 01: Año Nuevo & Reyes</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Orbitron:wght@600;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --accent: #00d2ff;
+      --accent-glow: rgba(0, 210, 255, 0.45);
+      --bg-darkness: 0.58;
+      --bg-blur: 0px;
+    }
+    * { box-sizing: border-box; user-select: none; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #05070e;
+      color: #fff;
+      font-family: 'Inter', sans-serif;
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+    }
+    .font-orbitron { font-family: 'Orbitron', sans-serif; }
+    .hidden-view { display: none !important; }
+    .glass {
+      background: rgba(12, 17, 30, 0.72);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Modo TV */
+    body.tv-mode { cursor: none; }
+    body.tv-mode button, body.tv-mode a, body.tv-mode input { cursor: none !important; }
+    body.tv-mode .tv-scale { transform: scale(1.06); transform-origin: left bottom; }
+
+    /* Fondo y viñeta (z-index bajo para nunca tapar nieve/santa/fuegos) */
+    #hero-bg {
+      position: fixed; inset: 0; z-index: 0;
+      background-size: cover; background-position: center;
+      transition: background-image 0.55s ease, filter 0.35s ease;
+      filter: blur(var(--bg-blur));
+    }
+    .hero-vignette {
+      position: fixed; inset: 0; z-index: 1; pointer-events: none;
+      background:
+        linear-gradient(90deg, rgba(5,7,13,calc(var(--bg-darkness) + 0.32)) 0%, rgba(5,7,13,var(--bg-darkness)) 48%, rgba(5,7,13,0.22) 100%),
+        linear-gradient(0deg, rgba(5,7,13,0.96) 0%, rgba(5,7,13,0.28) 38%, rgba(5,7,13,0.62) 100%);
+    }
+
+    /* Grilla Retro Neon */
+    #retro-grid {
+      position: fixed; inset: 0; z-index: 2; pointer-events: none;
+      background-image:
+        linear-gradient(rgba(236, 72, 153, 0.22) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.22) 1px, transparent 1px);
+      background-size: 48px 48px;
+      transform: perspective(500px) rotateX(62deg) translateY(38vh);
+      transform-origin: bottom center;
+      opacity: 0.6;
+    }
+
+    /* Capas de efectos visuales (SIEMPRE arriba de fondo y viñeta) */
+    #fx-canvas {
+      position: fixed; inset: 0; width: 100%; height: 100%;
+      z-index: 6; pointer-events: none;
+    }
+    #garland-bar {
+      position: fixed; top: 0; left: 0; right: 0; height: 22px;
+      z-index: 25; pointer-events: none;
+      display: flex; justify-content: space-around; align-items: flex-start;
+      padding-top: 2px;
+    }
+    .bulb {
+      width: 10px; height: 13px; border-radius: 50% 50% 60% 60%;
+      animation: twinkle 1.6s infinite alternate ease-in-out;
+      box-shadow: 0 0 12px currentColor;
+    }
+    @keyframes twinkle {
+      0% { opacity: 0.45; transform: scale(0.9); }
+      100% { opacity: 1; transform: scale(1.18); }
+    }
+
+    #santa-layer {
+      position: fixed; top: 11%; left: 0; right: 0; height: 110px;
+      z-index: 7; pointer-events: none; overflow: hidden;
+    }
+    .santa-sleigh {
+      position: absolute; top: 10px; left: -340px;
+      animation: flySanta 22s linear infinite;
+      filter: drop-shadow(0 0 14px rgba(255, 225, 130, 0.65));
+    }
+    @keyframes flySanta {
+      0% { transform: translateX(0) translateY(0); }
+      25% { transform: translateX(36vw) translateY(-18px); }
+      50% { transform: translateX(72vw) translateY(10px); }
+      75% { transform: translateX(108vw) translateY(-12px); }
+      100% { transform: translateX(calc(100vw + 420px)) translateY(0); }
+    }
+
+    #kings-layer {
+      position: fixed; inset: 0; z-index: 8; pointer-events: none; overflow: hidden;
+    }
+    .crown-float {
+      position: absolute;
+      animation: floatCrown 8s ease-in-out infinite;
+      filter: drop-shadow(0 0 12px rgba(250, 204, 21, 0.8));
+    }
+    @keyframes floatCrown {
+      0%, 100% { transform: translateY(0) rotate(-6deg); opacity: 0.7; }
+      50% { transform: translateY(-20px) rotate(6deg); opacity: 1; }
+    }
+
+    /* Marco dorado animado de Avatar (Pase Lv 7) */
+    .avatar-gold-frame {
+      border: 3px solid #facc15 !important;
+      box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.35), 0 0 22px rgba(250, 204, 21, 0.85) !important;
+      animation: goldPulse 2s ease-in-out infinite;
+    }
+    @keyframes goldPulse {
+      0%, 100% { box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.3), 0 0 16px rgba(250, 204, 21, 0.65); }
+      50% { box-shadow: 0 0 0 5px rgba(250, 204, 21, 0.5), 0 0 30px rgba(250, 204, 21, 1); }
+    }
+
+    /* Boot Splash 3D */
+    #splash {
+      position: fixed; inset: 0; z-index: 100;
+      background: radial-gradient(circle at center, #0e1930 0%, #030408 75%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      perspective: 900px;
+      transition: opacity 0.65s ease, visibility 0.65s ease;
+    }
+    .xbox-ring {
+      position: absolute; border-radius: 9999px;
+      border: 2px solid var(--accent);
+      transform-style: preserve-3d;
+      animation: ring3d 2.4s ease-out infinite;
+    }
+    @keyframes ring3d {
+      0% { width: 120px; height: 120px; opacity: 0.95; transform: rotateX(55deg) scale(0.5); }
+      100% { width: 420px; height: 420px; opacity: 0; transform: rotateX(55deg) scale(1.6); }
+    }
+    .boot-logo-3d {
+      transform-style: preserve-3d;
+      animation: bootSpin 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes bootSpin {
+      0% { transform: scale(0.4) rotateY(-180deg); opacity: 0; filter: blur(12px); }
+      100% { transform: scale(1) rotateY(0deg); opacity: 1; filter: blur(0); }
+    }
+
+    /* Tiles de juegos */
+    .game-tile {
+      position: relative; flex: 0 0 auto;
+      width: 170px; height: 112px;
+      border-radius: 18px; overflow: hidden; cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      border: 2px solid rgba(255,255,255,0.14);
+      background: #101624;
+    }
+    .game-tile.active {
+      width: 228px; height: 144px;
+      border-color: #ffffff;
+      box-shadow: 0 0 0 3px var(--accent-glow), 0 18px 40px rgba(0,0,0,0.75);
+      transform: translateY(-10px);
+    }
+    .game-tile:hover:not(.active) { transform: translateY(-4px); border-color: rgba(255,255,255,0.45); }
+
+    .grid-tile {
+      position: relative; height: 145px;
+      border-radius: 18px; overflow: hidden; cursor: pointer;
+      border: 2px solid rgba(255,255,255,0.14);
+      background: #101624;
+      transition: all 0.22s ease;
+    }
+    .grid-tile.active, .grid-tile:hover {
+      border-color: #fff;
+      box-shadow: 0 0 0 3px var(--accent-glow), 0 12px 28px rgba(0,0,0,0.6);
+      transform: translateY(-3px);
+    }
+
+    .hero-fade { animation: heroIn 0.42s cubic-bezier(0.22, 1, 0.36, 1); }
+    @keyframes heroIn {
+      0% { opacity: 0; transform: translateY(14px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Switch toggle */
+    .switch { position: relative; display: inline-block; width: 42px; height: 22px; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; cursor: pointer; inset: 0;
+      background: rgba(255,255,255,0.18); border-radius: 999px; transition: .25s;
+    }
+    .slider:before {
+      content: ""; position: absolute; height: 16px; width: 16px; left: 3px; bottom: 3px;
+      background: #fff; border-radius: 50%; transition: .25s;
+    }
+    input:checked + .slider { background: var(--accent); }
+    input:checked + .slider:before { transform: translateX(20px); }
+  </style>
+</head>
+<body>
+
+  <!-- Luces navideñas superiores (z-25) -->
+  <div id="garland-bar"></div>
+
+  <!-- Canvas de Nieve & Fuegos Artificiales (z-6) -->
+  <canvas id="fx-canvas"></canvas>
+
+  <!-- Capa Santa y Renos volando (z-7) -->
+  <div id="santa-layer">
+    <svg class="santa-sleigh" width="290" height="82" viewBox="0 0 290 82" fill="none">
+      <!-- Estela mágica -->
+      <path d="M0 55 Q60 40 120 55" stroke="rgba(250,204,21,0.55)" stroke-width="2.5" stroke-dasharray="6 6"/>
+      <!-- Trineo -->
+      <path d="M35 58 C55 68 92 68 108 52 L98 40 L52 40 Z" fill="#dc2626" stroke="#facc15" stroke-width="2.5"/>
+      <path d="M30 66 Q72 74 118 62" stroke="#facc15" stroke-width="3.5" stroke-linecap="round"/>
+      <!-- Santa -->
+      <circle cx="70" cy="30" r="8" fill="#fde68a"/>
+      <path d="M62 28 C64 16 78 16 80 28 Z" fill="#dc2626"/>
+      <circle cx="62" cy="18" r="3" fill="#fff"/>
+      <rect x="60" y="34" width="20" height="14" rx="5" fill="#dc2626"/>
+      <!-- Riendas -->
+      <path d="M104 42 Q145 38 190 42" stroke="#facc15" stroke-width="1.5"/>
+      <!-- Reno 1 -->
+      <g transform="translate(155, 28)">
+        <ellipse cx="22" cy="24" rx="14" ry="8" fill="#92400e"/>
+        <circle cx="36" cy="14" r="6" fill="#92400e"/>
+        <circle cx="42" cy="14" r="2.2" fill="#ef4444"/>
+        <path d="M35 9 L32 2 M38 9 L42 2" stroke="#fde68a" stroke-width="2" stroke-linecap="round"/>
+        <path d="M14 31 L10 42 M28 31 L34 42" stroke="#78350f" stroke-width="2.5" stroke-linecap="round"/>
+      </g>
+      <!-- Reno 2 (Rodolfo líder) -->
+      <g transform="translate(218, 22)">
+        <ellipse cx="22" cy="24" rx="14" ry="8" fill="#92400e"/>
+        <circle cx="36" cy="14" r="6" fill="#92400e"/>
+        <circle cx="42" cy="14" r="2.8" fill="#ef4444"/>
+        <circle cx="42" cy="14" r="6" fill="rgba(239,68,68,0.45)"/>
+        <path d="M35 9 L32 2 M38 9 L42 2" stroke="#fde68a" stroke-width="2" stroke-linecap="round"/>
+        <path d="M14 31 L10 42 M28 31 L34 42" stroke="#78350f" stroke-width="2.5" stroke-linecap="round"/>
+      </g>
+    </svg>
+  </div>
+
+  <!-- Capa Estrellas & Coronas de Reyes (z-8, desbloqueable Pase Lv 10) -->
+  <div id="kings-layer" class="hidden-view">
+    <div class="crown-float text-3xl" style="top:18%;left:8%;animation-delay:0s">👑</div>
+    <div class="crown-float text-2xl" style="top:24%;right:14%;animation-delay:1.5s">⭐</div>
+    <div class="crown-float text-3xl" style="top:38%;right:6%;animation-delay:3s">👑</div>
+    <div class="crown-float text-xl" style="top:14%;left:48%;animation-delay:2.2s">✨</div>
+  </div>
+
+  <!-- Grilla retro (solo tema retro) -->
+  <div id="retro-grid" class="hidden-view"></div>
+
+  <!-- 1. BOOT SPLASH 3D -->
+  <div id="splash" onclick="skipSplash()">
+    <div class="xbox-ring" style="animation-delay:0s"></div>
+    <div class="xbox-ring" style="animation-delay:0.8s"></div>
+    <div class="xbox-ring" style="animation-delay:1.6s"></div>
+    <div class="boot-logo-3d flex flex-col items-center relative z-10">
+      <svg class="w-28 h-28 mb-5 drop-shadow-[0_0_32px_rgba(0,210,255,0.85)]" viewBox="0 0 120 120" fill="none">
+        <defs>
+          <linearGradient id="ng" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#00d2ff"/>
+            <stop offset="100%" stop-color="#ffffff"/>
+          </linearGradient>
+        </defs>
+        <polygon points="60,8 108,34 108,86 60,112 12,86 12,34" stroke="url(#ng)" stroke-width="6" fill="rgba(8,14,28,0.9)"/>
+        <path d="M40 80V40L80 80V40" stroke="url(#ng)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <h1 class="font-orbitron text-4xl md:text-5xl font-black tracking-[0.22em] text-white">NOVA PLAY</h1>
+      <p id="splash-sub" class="font-orbitron text-xs tracking-[0.55em] text-cyan-300 mt-2">GAMES V4 • PASE 01</p>
+      <p class="text-[11px] text-white/45 mt-6">Pulsa cualquier tecla o clic para saltar</p>
+    </div>
+  </div>
+
+  <!-- 2. SELECTOR DE PERFILES (HASTA 5) -->
+  <div id="profiles-view" class="fixed inset-0 z-40 bg-[#05070e]/95 flex flex-col items-center justify-center p-6 hidden-view">
+    <div class="text-center mb-10">
+      <p class="text-xs uppercase tracking-[0.4em] text-cyan-400 font-semibold mb-2">Nova PLAY GAMES V4 • 30 Dic – 10 Ene</p>
+      <h2 class="text-4xl font-bold tracking-tight">¿Quién está jugando?</h2>
+      <p id="migration-badge" class="text-xs text-emerald-300 mt-3 hidden-view"></p>
+    </div>
+    <div id="profiles-grid" class="flex flex-wrap justify-center gap-7 max-w-5xl"></div>
+    <div class="flex flex-wrap justify-center gap-3 mt-10">
+      <button onclick="triggerImportBackup('merge')" class="px-5 py-2.5 rounded-full glass hover:bg-white/15 text-xs text-white/80 cursor-pointer">📂 Importar (Fusionar)</button>
+      <button onclick="triggerImportBackup('replace')" class="px-5 py-2.5 rounded-full glass hover:bg-white/15 text-xs text-white/80 cursor-pointer">♻️ Importar (Reemplazar)</button>
+    </div>
+  </div>
+
+  <!-- 3. DASHBOARD PRINCIPAL -->
+  <div id="dashboard-view" class="fixed inset-0 z-10 flex flex-col justify-between hidden-view">
+    <div id="hero-bg"></div>
+    <div class="hero-vignette"></div>
+
+    <!-- Barra superior -->
+    <header class="relative z-20 flex flex-wrap items-center justify-between gap-3 px-5 md:px-12 pt-7">
+      <div class="flex items-center gap-4 md:gap-7">
+        <div class="flex items-center gap-2.5">
+          <svg class="w-8 h-8" viewBox="0 0 120 120" fill="none">
+            <polygon points="60,8 108,34 108,86 60,112 12,86 12,34" stroke="var(--accent)" stroke-width="8" fill="#0b1120"/>
+            <path d="M40 80V40L80 80V40" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="font-orbitron font-black tracking-wider text-base md:text-lg">NOVA <span class="text-xs text-cyan-300 font-semibold">V4</span></span>
+        </div>
+
+        <button onclick="openPassModal()" class="px-4 py-1.5 rounded-full bg-gradient-to-r from-amber-500/30 to-purple-500/30 border border-amber-400/60 hover:from-amber-400/40 hover:to-purple-400/40 text-xs font-bold text-amber-200 flex items-center gap-2 shadow-lg transition cursor-pointer">
+          <span>🏆</span>
+          <span>Pase 01</span>
+          <span id="top-pass-lv" class="bg-amber-400 text-black px-1.5 py-0.5 rounded-full text-[10px] font-black">Nv 1</span>
+        </button>
+
+        <nav class="hidden lg:flex items-center gap-5 text-sm font-medium">
+          <button onclick="openAddGameModal()" class="text-white/75 hover:text-white transition cursor-pointer">+ Añadir juego</button>
+          <button onclick="toggleViewMode()" id="view-toggle-btn" class="text-white/75 hover:text-white transition cursor-pointer">⊞ Cuadrícula</button>
+          <button onclick="triggerWallpaperChange()" class="text-white/75 hover:text-white transition cursor-pointer">🖼 Fondo</button>
+        </nav>
+      </div>
+
+      <div class="flex items-center gap-2.5 md:gap-3">
+        <span id="session-timer-badge" class="hidden sm:inline-flex items-center gap-1.5 text-[11px] px-3 py-1.5 rounded-full glass text-cyan-200 font-semibold">⏱ 0 min</span>
+        <span id="gamepad-indicator" class="hidden xl:inline-flex items-center gap-1.5 text-[11px] px-3 py-1.5 rounded-full bg-white/10 text-white/60 font-medium">🎮 Sin mando</span>
+        <button onclick="toggleFullscreen()" class="w-9 h-9 rounded-full glass hover:bg-white/20 flex items-center justify-center transition cursor-pointer" title="Pantalla completa (F)">⛶</button>
+        <button onclick="openGuide()" class="w-9 h-9 rounded-full glass hover:bg-white/20 flex items-center justify-center transition cursor-pointer" title="Guía (Tab)">☰</button>
+        <button onclick="showProfilesView()" class="flex items-center gap-2 glass pl-1.5 pr-3 py-1 rounded-full hover:bg-white/15 transition cursor-pointer">
+          <img id="active-avatar" src="" alt="" class="w-7 h-7 rounded-full object-cover border border-white/30" />
+          <div class="text-left leading-tight hidden sm:block">
+            <p id="active-name" class="text-xs font-bold"></p>
+            <p id="active-title" class="text-[9px] text-amber-300 font-semibold uppercase tracking-wider hidden-view"></p>
+          </div>
+        </button>
+        <span id="clock" class="font-semibold text-sm tracking-wide text-white/90 min-w-[46px] text-right">12:00</span>
+      </div>
+    </header>
+
+    <!-- Contenido principal -->
+    <main class="relative z-10 px-5 md:px-12 flex-1 flex flex-col justify-end pb-5 overflow-hidden">
+      <!-- Hero del juego activo -->
+      <div id="hero-info" class="max-w-2xl mb-5 hero-fade tv-scale">
+        <div class="flex flex-wrap items-center gap-2 mb-2.5">
+          <span id="hero-badge" class="inline-block text-[10px] font-bold uppercase tracking-[0.22em] px-3 py-1 rounded-full bg-white/15 text-cyan-300">WEB GAME</span>
+          <span id="hero-plays" class="text-[11px] text-white/65 px-2.5 py-0.5 rounded-full bg-black/35">0 aperturas</span>
+          <span id="hero-col-badge" class="text-[10px] px-2.5 py-0.5 rounded-full bg-purple-500/25 text-purple-200 hidden-view"></span>
+        </div>
+        <h1 id="hero-title" class="text-3xl md:text-5xl font-extrabold tracking-tight drop-shadow-lg mb-2">GTA Online</h1>
+        <p id="hero-subtitle" class="text-xs md:text-sm text-white/75 mb-4 line-clamp-2"></p>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button onclick="launchSelectedGame()" class="px-8 py-3 rounded-full bg-white text-black font-bold text-sm hover:bg-cyan-300 transition shadow-xl flex items-center gap-2 cursor-pointer">▶ Jugar</button>
+          <button id="fav-btn" onclick="toggleFavoriteSelected()" class="px-4 py-3 rounded-full glass hover:bg-amber-400/25 text-sm font-semibold transition cursor-pointer" title="Favorito">☆</button>
+          <button onclick="openEditGameModal()" class="px-4 py-3 rounded-full glass hover:bg-white/20 text-sm font-semibold transition cursor-pointer" title="Editar juego">✎ Editar</button>
+          <button onclick="triggerCoverChange()" class="px-4 py-3 rounded-full glass hover:bg-white/20 text-sm font-semibold transition cursor-pointer hidden sm:inline-block">📷 Portada</button>
+          <button id="delete-game-btn" onclick="deleteSelectedGame()" class="px-4 py-3 rounded-full glass hover:bg-red-500/40 text-sm font-semibold transition cursor-pointer hidden-view" title="Eliminar juego">🗑</button>
+        </div>
+      </div>
+
+      <!-- Barra de búsqueda, filtros y colecciones -->
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar" id="filters-bar"></div>
+        <div class="flex items-center gap-2">
+          <input id="search-input" type="text" placeholder="🔍 Buscar juego..." oninput="onSearchChange()" class="px-3.5 py-1.5 rounded-full glass text-xs outline-none focus:border-cyan-400 w-36 sm:w-48 placeholder:text-white/45" />
+          <button onclick="createCollectionPrompt()" class="px-3 py-1.5 rounded-full glass hover:bg-white/20 text-[11px] font-semibold cursor-pointer">+ Colección</button>
+          <button onclick="toggleViewMode()" class="sm:hidden px-3 py-1.5 rounded-full glass text-[11px] font-semibold cursor-pointer">⊞ Vista</button>
+        </div>
+      </div>
+
+      <!-- Carrusel horizontal -->
+      <div class="flex items-end gap-4 overflow-x-auto no-scrollbar pb-2 pt-3 scroll-smooth" id="games-carousel"></div>
+
+      <!-- Vista Cuadrícula Big Picture -->
+      <div class="hidden-view grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5 overflow-y-auto max-h-[38vh] pr-1 pb-2" id="games-grid"></div>
+
+      <!-- Footer -->
+      <div class="flex items-center justify-between pt-2.5 text-[11px] text-white/55 border-t border-white/10 mt-1">
+        <div class="flex flex-wrap items-center gap-4">
+          <span><strong class="text-white bg-white/15 px-1.5 py-0.5 rounded mr-1">← → / Rueda</strong> Mover</span>
+          <span><strong class="text-white bg-white/15 px-1.5 py-0.5 rounded mr-1">Enter / A</strong> Jugar</span>
+          <span><strong class="text-white bg-white/15 px-1.5 py-0.5 rounded mr-1">Tab</strong> Guía</span>
+          <span><strong class="text-white bg-white/15 px-1.5 py-0.5 rounded mr-1">F</strong> Pantalla completa</span>
+        </div>
+        <span id="game-counter">0 / 0 juegos</span>
+      </div>
+    </main>
+  </div>
+
+  <!-- Mini Reproductor de Música flotante -->
+  <div id="mini-player" class="fixed bottom-12 right-5 z-20 glass rounded-full px-3 py-1.5 flex items-center gap-2.5 shadow-xl hidden-view">
+    <button onclick="toggleMusicPlay()" id="mp-play-btn" class="w-7 h-7 rounded-full bg-white text-black text-xs font-bold flex items-center justify-center cursor-pointer">▶</button>
+    <div class="text-[11px] leading-tight max-w-[130px]">
+      <p id="mp-track-name" class="font-bold truncate">Lo-Fi Chill</p>
+      <p class="text-[9px] text-cyan-300">Audio Consola</p>
+    </div>
+    <button onclick="nextMusicTrack()" class="text-white/75 hover:text-white text-xs cursor-pointer" title="Siguiente pista">⏭</button>
+  </div>
+
+  <!-- Toast de Logros / Notificaciones -->
+  <div id="toast-container" class="fixed top-7 right-5 z-[90] flex flex-col gap-2.5 pointer-events-none"></div>
+
+  <!-- Inputs ocultos -->
+  <input id="wallpaper-input" type="file" accept="image/*" class="hidden" />
+  <input id="cover-input" type="file" accept="image/*" class="hidden" />
+  <input id="import-json-input" type="file" accept=".json,application/json" class="hidden" />
+  <input id="music-file-input" type="file" accept="audio/*" class="hidden" />
+
+  <!-- MODAL: PASE DE TEMPORADA 01 -->
+  <div id="pass-modal" class="fixed inset-0 z-50 bg-black/82 backdrop-blur-md flex items-center justify-center p-4 hidden-view">
+    <div class="glass rounded-3xl p-5 md:p-7 max-w-5xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-amber-400/30">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-white/10">
+        <div>
+          <p class="text-[11px] uppercase tracking-[0.28em] text-amber-300 font-bold">Temporada 01 • 30 Dic – 10 Ene</p>
+          <h3 class="font-orbitron text-xl md:text-2xl font-black text-white">Año Nuevo &amp; Reyes</h3>
+        </div>
+        <div class="flex items-center gap-3">
+          <button onclick="demoAdd5Minutes()" class="px-3 py-1.5 rounded-full bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/40 text-amber-200 text-xs font-semibold cursor-pointer" title="Botón de prueba rápida">+5 min (demo)</button>
+          <button onclick="closePassModal()" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-sm cursor-pointer">✕</button>
+        </div>
+      </div>
+
+      <!-- Barra XP -->
+      <div class="my-4 bg-black/35 rounded-2xl p-4 border border-white/10">
+        <div class="flex items-center justify-between text-xs mb-2">
+          <span class="font-bold text-amber-200">Nivel <span id="pass-level-num">1</span> / 12</span>
+          <span id="pass-xp-text" class="text-white/75">0 XP • Tiempo jugado hoy: 0 min</span>
+        </div>
+        <div class="w-full h-3 bg-white/10 rounded-full overflow-hidden">
+          <div id="pass-xp-bar" class="h-full bg-gradient-to-r from-cyan-400 via-amber-400 to-purple-500 transition-all duration-500" style="width:0%"></div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 overflow-y-auto pr-1 flex-1">
+        <!-- Recompensas (12 niveles) -->
+        <div>
+          <h4 class="text-xs uppercase tracking-wider text-amber-300 font-bold mb-2.5">🎁 Recompensas (12 Niveles)</h4>
+          <div id="pass-rewards-list" class="space-y-2"></div>
+        </div>
+        <!-- Misiones (12 misiones exactas) -->
+        <div>
+          <h4 class="text-xs uppercase tracking-wider text-cyan-300 font-bold mb-2.5">🎯 Misiones de Temporada (12)</h4>
+          <div id="pass-missions-list" class="space-y-2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: NUEVO PERFIL -->
+  <div id="profile-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 hidden-view">
+    <div class="glass rounded-3xl p-7 max-w-md w-full shadow-2xl">
+      <h3 class="text-2xl font-bold mb-1">Crear perfil</h3>
+      <p class="text-xs text-white/60 mb-5">Máximo 5 perfiles guardados en IndexedDB.</p>
+      <div class="space-y-4">
+        <div>
+          <label class="text-xs uppercase tracking-wider text-white/60 block mb-1">Nombre</label>
+          <input id="p-name" type="text" maxlength="16" placeholder="Ej. Leo, Shadow..." class="w-full px-4 py-2.5 rounded-xl bg-black/40 border border-white/15 focus:border-cyan-400 outline-none text-sm" />
+        </div>
+        <div>
+          <label class="text-xs uppercase tracking-wider text-white/60 block mb-1">Avatar (opcional)</label>
+          <input id="p-avatar-file" type="file" accept="image/*" class="w-full text-xs text-white/75" />
+        </div>
+        <div>
+          <label class="text-xs uppercase tracking-wider text-white/60 block mb-1">Fondo (opcional)</label>
+          <input id="p-bg-file" type="file" accept="image/*" class="w-full text-xs text-white/75" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-3 mt-7">
+        <button onclick="closeProfileModal()" class="px-5 py-2 rounded-full bg-white/10 hover:bg-white/20 text-sm cursor-pointer">Cancelar</button>
+        <button onclick="saveNewProfile()" class="px-6 py-2 rounded-full bg-white text-black hover:bg-cyan-300 text-sm font-bold cursor-pointer">Crear</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: AÑADIR / EDITAR JUEGO -->
+  <div id="game-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 hidden-view">
+    <div class="glass rounded-3xl p-7 max-w-md w-full shadow-2xl">
+      <h3 id="game-modal-title" class="text-2xl font-bold mb-1">Añadir juego web</h3>
+      <p class="text-xs text-white/60 mb-5">Las imágenes se comprimen automáticamente para ahorrar espacio.</p>
+      <div class="space-y-3.5">
+        <div>
+          <label class="text-xs uppercase tracking-wider text-white/60 block mb-1">Nombre</label>
+          <input id="g-name" type="text" placeholder="Ej. Minecraft Web" class="w-full px-4 py-2.5 rounded-xl bg-black/40 border border-white/15 focus:border-cyan-400 outline-none text-sm" />
+        </div>
+        <div>
+          <label class="text-xs uppercase tracking-wider text-white/60 block mb-1">URL</label>
+          <input id="g-url" type="url" placeholder="https://..." class="w-full px-4 py-2.5 rounded-xl bg-black/40 border border-white/15 focus:border-cyan-400 outline-none text-sm" />
+        </div>
+        <div>
+          <label class="text-xs uppercase tracking-wider text-white/60 block mb-1">Notas / Descripción</label>
+          <input id="g-notes" type="text" placeholder="Ej. Jugar en pantalla completa" class="w-full px-4 py-2.5 rounded-xl bg-black/40 border border-white/15 focus:border-cyan-400 outline-none text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs uppercase tracking-wider text-white/60 block mb-1">Colección</label>
+            <select id="g-collection" class="w-full px-3 py-2.5 rounded-xl bg-black/50 border border-white/15 text-xs outline-none"></select>
+          </div>
+          <div class="flex items-end pb-2">
+            <label class="flex items-center gap-2 text-xs cursor-pointer">
+              <input id="g-fav" type="checkbox" class="accent-amber-400 w-4 h-4" />
+              <span>Marcar Favorito ⭐</span>
+            </label>
+          </div>
+        </div>
+        <div>
+          <label class="text-xs uppercase tracking-wider text-white/60 block mb-1">Portada (opcional)</label>
+          <input id="g-cover-file" type="file" accept="image/*" class="w-full text-xs text-white/75" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-3 mt-7">
+        <button onclick="closeGameModal()" class="px-5 py-2 rounded-full bg-white/10 hover:bg-white/20 text-sm cursor-pointer">Cancelar</button>
+        <button onclick="saveGameModal()" class="px-6 py-2 rounded-full bg-white text-black hover:bg-cyan-300 text-sm font-bold cursor-pointer">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: NUEVA COLECCIÓN -->
+  <div id="collection-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 hidden-view">
+    <div class="glass rounded-3xl p-6 max-w-sm w-full shadow-2xl">
+      <h3 class="text-lg font-bold mb-3">Nueva colección</h3>
+      <input id="col-name-input" type="text" maxlength="20" placeholder="Ej. Carreras, Con compas..." class="w-full px-4 py-2.5 rounded-xl bg-black/40 border border-white/15 focus:border-cyan-400 outline-none text-sm mb-4" />
+      <div class="flex justify-end gap-2">
+        <button onclick="closeCollectionModal()" class="px-4 py-2 rounded-full bg-white/10 text-xs cursor-pointer">Cancelar</button>
+        <button onclick="saveNewCollection()" class="px-5 py-2 rounded-full bg-white text-black font-bold text-xs cursor-pointer">Crear</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MENÚ GUÍA DE CONSOLA -->
+  <div id="guide-panel" class="fixed inset-y-0 right-0 w-80 max-w-[92vw] z-50 glass p-5 flex flex-col hidden-view shadow-2xl border-l border-white/15 overflow-y-auto">
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="font-orbitron font-bold tracking-wider text-base">GUÍA NOVA</h3>
+      <button onclick="closeGuide()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 cursor-pointer">✕</button>
+    </div>
+
+    <!-- Tabs Guía -->
+    <div class="flex gap-1.5 mb-4 text-[11px] font-semibold">
+      <button onclick="setGuideTab('main')" class="guide-tab flex-1 py-1.5 rounded-xl bg-white/15 cursor-pointer" data-tab="main">General</button>
+      <button onclick="setGuideTab('themes')" class="guide-tab flex-1 py-1.5 rounded-xl bg-white/5 cursor-pointer" data-tab="themes">Temas</button>
+      <button onclick="setGuideTab('audio')" class="guide-tab flex-1 py-1.5 rounded-xl bg-white/5 cursor-pointer" data-tab="audio">Audio</button>
+      <button onclick="setGuideTab('stats')" class="guide-tab flex-1 py-1.5 rounded-xl bg-white/5 cursor-pointer" data-tab="stats">Stats</button>
+    </div>
+
+    <!-- TAB: GENERAL -->
+    <div id="gtab-main" class="space-y-2.5 text-sm flex-1">
+      <button onclick="closeGuide(); openPassModal();" class="w-full text-left px-4 py-2.5 rounded-2xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 font-bold cursor-pointer">🏆 Pase 01: Año Nuevo &amp; Reyes</button>
+      <button onclick="closeGuide(); showProfilesView();" class="w-full text-left px-4 py-2.5 rounded-2xl bg-white/5 hover:bg-white/15 cursor-pointer">👥 Cambiar de perfil</button>
+      <button onclick="closeGuide(); openAddGameModal();" class="w-full text-left px-4 py-2.5 rounded-2xl bg-white/5 hover:bg-white/15 cursor-pointer">➕ Añadir juego web</button>
+      <button onclick="closeGuide(); triggerWallpaperChange();" class="w-full text-left px-4 py-2.5 rounded-2xl bg-white/5 hover:bg-white/15 cursor-pointer">🖼 Cargar fondo navideño</button>
+      <button onclick="toggleFullscreen();" class="w-full text-left px-4 py-2.5 rounded-2xl bg-white/5 hover:bg-white/15 cursor-pointer">⛶ Pantalla completa (F)</button>
+      <button onclick="closeGuide(); replayBoot();" class="w-full text-left px-4 py-2.5 rounded-2xl bg-white/5 hover:bg-white/15 cursor-pointer">▶ Repetir Intro 3D</button>
+
+      <div class="pt-3 border-t border-white/10">
+        <p class="text-[11px] uppercase tracking-wider text-white/50 mb-2">Intro de Arranque</p>
+        <select id="opt-boot-style" onchange="updateBootStyle()" class="w-full px-3 py-2 rounded-xl bg-black/50 border border-white/15 text-xs outline-none">
+          <option value="xbox3d">Xbox 3D</option>
+          <option value="ps5glow">PS5 Glow</option>
+          <option value="clasico">Nova Clásico</option>
+          <option value="rapido">Rápido (sin intro)</option>
+        </select>
+      </div>
+
+      <div class="pt-3 border-t border-white/10 space-y-2">
+        <p class="text-[11px] uppercase tracking-wider text-white/50">Respaldo JSON</p>
+        <button onclick="exportBackup()" class="w-full text-left px-4 py-2 rounded-2xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-200 text-xs font-semibold cursor-pointer">💾 Exportar respaldo (.json)</button>
+        <button onclick="triggerImportBackup('merge')" class="w-full text-left px-4 py-2 rounded-2xl bg-white/5 hover:bg-white/15 text-xs cursor-pointer">📂 Importar (Fusionar)</button>
+        <button onclick="triggerImportBackup('replace')" class="w-full text-left px-4 py-2 rounded-2xl bg-white/5 hover:bg-white/15 text-xs cursor-pointer">♻️ Importar (Reemplazar)</button>
+      </div>
+    </div>
+
+    <!-- TAB: TEMAS & EFECTOS -->
+    <div id="gtab-themes" class="space-y-3 text-sm flex-1 hidden-view">
+      <p class="text-[11px] uppercase tracking-wider text-white/50">Tema del perfil</p>
+      <div class="grid grid-cols-2 gap-2 text-xs">
+        <button onclick="setProfileTheme('navidad')" class="theme-btn px-3 py-2 rounded-xl bg-red-500/20 border border-white/15 cursor-pointer" data-theme="navidad">🎄 Navidad</button>
+        <button onclick="setProfileTheme('anonuevo')" class="theme-btn px-3 py-2 rounded-xl bg-amber-500/20 border border-white/15 cursor-pointer" data-theme="anonuevo">🎆 Año Nuevo</button>
+        <button onclick="setProfileTheme('nova')" class="theme-btn px-3 py-2 rounded-xl bg-cyan-500/20 border border-white/15 cursor-pointer" data-theme="nova">💎 Nova / PS5</button>
+        <button onclick="setProfileTheme('xbox')" class="theme-btn px-3 py-2 rounded-xl bg-emerald-500/20 border border-white/15 cursor-pointer" data-theme="xbox">🟢 Xbox Green</button>
+        <button onclick="setProfileTheme('cyberpunk')" class="theme-btn px-3 py-2 rounded-xl bg-fuchsia-500/20 border border-white/15 cursor-pointer" data-theme="cyberpunk">⚡ Cyberpunk</button>
+        <button onclick="setProfileTheme('retro')" class="theme-btn px-3 py-2 rounded-xl bg-pink-500/20 border border-white/15 cursor-pointer" data-theme="retro">🕹 Retro Neon</button>
+        <button onclick="setProfileTheme('royal')" id="theme-royal-btn" class="theme-btn col-span-2 px-3 py-2 rounded-xl bg-purple-600/25 border border-amber-400/40 cursor-pointer" data-theme="royal">👑 Royal Neon (Pase Nv 12)</button>
+      </div>
+
+      <div class="pt-3 border-t border-white/10 space-y-2.5 text-xs">
+        <p class="text-[11px] uppercase tracking-wider text-white/50">Efectos visuales</p>
+        <div class="flex items-center justify-between">
+          <span>❄️ Nieve cayendo</span>
+          <label class="switch"><input id="opt-fx-snow" type="checkbox" checked onchange="updateFxSettings()"><span class="slider"></span></label>
+        </div>
+        <div class="flex items-center justify-between">
+          <span>🎅 Santa y renos</span>
+          <label class="switch"><input id="opt-fx-santa" type="checkbox" checked onchange="updateFxSettings()"><span class="slider"></span></label>
+        </div>
+        <div class="flex items-center justify-between">
+          <span>💡 Luces navideñas</span>
+          <label class="switch"><input id="opt-fx-lights" type="checkbox" checked onchange="updateFxSettings()"><span class="slider"></span></label>
+        </div>
+        <div class="flex items-center justify-between">
+          <span>🎆 Fuegos artificiales</span>
+          <label class="switch"><input id="opt-fx-fireworks" type="checkbox" onchange="updateFxSettings()"><span class="slider"></span></label>
+        </div>
+        <div class="flex items-center justify-between">
+          <span>👑 Coronas de Reyes</span>
+          <label class="switch"><input id="opt-fx-kings" type="checkbox" onchange="updateFxSettings()"><span class="slider"></span></label>
+        </div>
+        <div class="flex items-center justify-between">
+          <span>📺 Modo TV</span>
+          <label class="switch"><input id="opt-tv-mode" type="checkbox" onchange="updateFxSettings()"><span class="slider"></span></label>
+        </div>
+      </div>
+
+      <div class="pt-3 border-t border-white/10">
+        <p class="text-[11px] uppercase tracking-wider text-white/50 mb-2">Color de acento</p>
+        <div class="flex flex-wrap gap-2.5">
+          <button onclick="setAccent('#00d2ff')" class="w-7 h-7 rounded-full bg-[#00d2ff] cursor-pointer"></button>
+          <button onclick="setAccent('#ef4444')" class="w-7 h-7 rounded-full bg-[#ef4444] cursor-pointer"></button>
+          <button onclick="setAccent('#10b981')" class="w-7 h-7 rounded-full bg-[#10b981] cursor-pointer"></button>
+          <button onclick="setAccent('#facc15')" class="w-7 h-7 rounded-full bg-[#facc15] cursor-pointer"></button>
+          <button onclick="setAccent('#a855f7')" class="w-7 h-7 rounded-full bg-[#a855f7] cursor-pointer"></button>
+          <button onclick="setAccent('#f43f5e')" class="w-7 h-7 rounded-full bg-[#f43f5e] cursor-pointer"></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: AUDIO -->
+    <div id="gtab-audio" class="space-y-3 text-xs flex-1 hidden-view">
+      <p class="text-[11px] uppercase tracking-wider text-white/50">Música de consola (sin copyright)</p>
+      <div class="space-y-1.5">
+        <button onclick="selectMusicTrack(0)" class="w-full text-left px-3 py-2 rounded-xl bg-white/5 hover:bg-white/15 cursor-pointer">🎵 Lo-Fi Chill</button>
+        <button onclick="selectMusicTrack(1)" class="w-full text-left px-3 py-2 rounded-xl bg-white/5 hover:bg-white/15 cursor-pointer">🌆 Synthwave Nocturno</button>
+        <button onclick="selectMusicTrack(2)" class="w-full text-left px-3 py-2 rounded-xl bg-white/5 hover:bg-white/15 cursor-pointer">🌌 Ambient Consola</button>
+        <button onclick="selectMusicTrack(3)" class="w-full text-left px-3 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 cursor-pointer">🎆 Midnight Fireworks (Pase Nv 4)</button>
+        <button onclick="document.getElementById('music-file-input').click()" class="w-full text-left px-3 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-200 cursor-pointer">📂 Subir mi .mp3 / .ogg</button>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="toggleMusicPlay()" class="flex-1 py-2 rounded-xl bg-white text-black font-bold cursor-pointer">▶ / ⏸</button>
+      </div>
+      <div class="pt-2 space-y-2">
+        <label class="block">Volumen música: <input id="opt-music-vol" type="range" min="0" max="100" value="35" oninput="updateAudioSettings()" class="w-full accent-cyan-400" /></label>
+        <label class="block">Volumen efectos: <input id="opt-sfx-vol" type="range" min="0" max="100" value="50" oninput="updateAudioSettings()" class="w-full accent-cyan-400" /></label>
+        <div class="flex items-center justify-between pt-1">
+          <span>Silenciar todo</span>
+          <label class="switch"><input id="opt-mute" type="checkbox" onchange="updateAudioSettings()"><span class="slider"></span></label>
+        </div>
+        <div class="flex items-center justify-between">
+          <span>Auto-mute al abrir juego</span>
+          <label class="switch"><input id="opt-automute" type="checkbox" checked onchange="updateAudioSettings()"><span class="slider"></span></label>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: STATS & LOGROS -->
+    <div id="gtab-stats" class="space-y-3 text-xs flex-1 hidden-view">
+      <div class="bg-black/35 rounded-2xl p-3.5 border border-white/10">
+        <p class="text-[10px] uppercase tracking-wider text-cyan-300 font-bold mb-2">Resumen Nova</p>
+        <div id="stats-summary" class="space-y-1.5 text-white/85"></div>
+      </div>
+      <div class="bg-black/35 rounded-2xl p-3.5 border border-white/10">
+        <p class="text-[10px] uppercase tracking-wider text-amber-300 font-bold mb-2">Logros (<span id="ach-count">0/8</span>)</p>
+        <div id="achievements-list" class="space-y-2"></div>
+      </div>
+    </div>
+
+    <p class="text-[10px] text-white/35 pt-4 mt-auto">Nova PLAY GAMES V4 • IndexedDB</p>
+  </div>
+
+  <script>
+    /* ================= DATOS DEFAULT ================= */
+    const DEFAULT_GAMES = [
+      {
+        id: 'gta-online',
+        name: 'GTA Online',
+        subtitle: 'Conéctate al multijugador en PlayTab desde tu navegador.',
+        url: 'https://bigpicture.playtab.fun/game/gta-online',
+        badge: 'ONLINE • WEB',
+        cover: '',
+        gradient: 'linear-gradient(135deg, #0369a1 0%, #1e3a8a 45%, #0a1026 100%)',
+        isDefault: true,
+        favorite: false,
+        plays: 0,
+        lastPlayed: 0,
+        collection: '',
+        notes: ''
+      },
+      {
+        id: 'forza-horizon-2',
+        name: 'Forza Horizon 2',
+        subtitle: 'Carreras de mundo abierto en PlayTab a toda velocidad.',
+        url: 'https://bigpicture.playtab.fun/game/forza-horizon-2',
+        badge: 'CARRERAS • WEB',
+        cover: '',
+        gradient: 'linear-gradient(135deg, #a21caf 0%, #581c87 45%, #160a26 100%)',
+        isDefault: true,
+        favorite: false,
+        plays: 0,
+        lastPlayed: 0,
+        collection: '',
+        notes: ''
+      }
+    ];
+
+    const ACHIEVEMENTS = [
+      { id: 'first_boot', icon: '🚀', name: 'Primer Arranque', desc: 'Abriste Nova PLAY GAMES V4' },
+      { id: 'first_game', icon: '🎮', name: '¡A Jugar!', desc: 'Abriste tu primer juego' },
+      { id: 'collector_5', icon: '📚', name: 'Coleccionista', desc: 'Ten 5 o más juegos en tu biblioteca' },
+      { id: 'favoriter', icon: '⭐', name: 'Favorito', desc: 'Marca un juego como favorito' },
+      { id: 'multiprofile', icon: '👥', name: 'Multiperfil', desc: 'Crea 2 o más perfiles' },
+      { id: 'gamepad', icon: '🕹', name: 'Mando Pro', desc: 'Conecta un mando' },
+      { id: 'backup', icon: '💾', name: 'Respaldo Seguro', desc: 'Exporta un respaldo .json' },
+      { id: 'pass_claim', icon: '🏆', name: 'Recompensa', desc: 'Reclama una recompensa del Pase 01' }
+    ];
+
+    /* EXACT 12 MISSIONS */
+    const PASS_MISSIONS = [
+      { id: 'm1', title: 'Abre Nova Play', xp: 100, check: (p) => true },
+      { id: 'm2', title: 'Abre un juego', xp: 120, check: (p) => (p.pass.gamesOpened || 0) >= 1 },
+      { id: 'm3', title: 'Juega 10 minutos', xp: 150, check: (p) => (p.pass.minutesPlayed || 0) >= 10 },
+      { id: 'm4', title: 'Agrega un nuevo juego', xp: 130, check: (p) => (p.pass.gamesAdded || 0) >= 1 },
+      { id: 'm5', title: 'Juega 20 minutos', xp: 180, check: (p) => (p.pass.minutesPlayed || 0) >= 20 },
+      { id: 'm6', title: 'Abre GTA Online', xp: 140, check: (p) => Boolean(p.pass.openedGTA) },
+      { id: 'm7', title: 'Juega 5 minutos', xp: 120, check: (p) => (p.pass.minutesPlayed || 0) >= 5 },
+      { id: 'm8', title: 'Agrega un juego (2do)', xp: 150, check: (p) => (p.pass.gamesAdded || 0) >= 2 },
+      { id: 'm9', title: 'Abre Forza Horizon', xp: 140, check: (p) => Boolean(p.pass.openedForza) },
+      { id: 'm10', title: 'Crea un perfil', xp: 160, check: (p) => profiles.length >= 2 || Boolean(p.pass.createdProfile) },
+      { id: 'm11', title: 'Juega 30 minutos', xp: 220, check: (p) => (p.pass.minutesPlayed || 0) >= 30 },
+      { id: 'm12', title: 'Carga un fondo navideño', xp: 160, check: (p) => Boolean(p.pass.uploadedWallpaper) }
+    ];
+
+    /* 12-LEVEL REWARD TRACK */
+    const PASS_REWARDS = [
+      { lv: 1, xpReq: 100, icon: '🎆', name: 'Insignia "2027 Ready" + Tema Año Nuevo' },
+      { lv: 2, xpReq: 200, icon: '💰', name: '+100 XP Bonus / Acento Dorado' },
+      { lv: 3, xpReq: 320, icon: '🎉', name: 'Efecto Sonido Confeti' },
+      { lv: 4, xpReq: 450, icon: '🎵', name: 'Pista musical "Midnight Fireworks"' },
+      { lv: 5, xpReq: 580, icon: '⭐', name: 'Icono Avatar Estrella' },
+      { lv: 6, xpReq: 720, icon: '💡', name: 'Efecto Luces Neon' },
+      { lv: 7, xpReq: 860, icon: '🖼️', name: 'Marco animado dorado para avatar' },
+      { lv: 8, xpReq: 1000, icon: '📁', name: 'Colección Especial "Fin de Año"' },
+      { lv: 9, xpReq: 1150, icon: '💜', name: 'Acento Púrpura Real' },
+      { lv: 10, xpReq: 1300, icon: '👑', name: 'Efecto "Estrellas & Corona de Reyes"' },
+      { lv: 11, xpReq: 1450, icon: '🐪', name: 'Insignia "Reyes Magos"' },
+      { lv: 12, xpReq: 1600, icon: '🏆', name: 'Título "Leyenda de Invierno" + Tema Royal Neon' }
+    ];
+
+    /* ================= INDEXEDDB ================= */
+    const DB_NAME = 'NovaPlayGamesDB';
+    const DB_VERSION = 1;
+    const STORE_NAME = 'state';
+
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME);
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function dbGet(key) {
+      try {
+        const db = await openDB();
+        return await new Promise((res, rej) => {
+          const tx = db.transaction(STORE_NAME, 'readonly');
+          const r = tx.objectStore(STORE_NAME).get(key);
+          r.onsuccess = () => res(r.result);
+          r.onerror = () => rej(r.error);
+        });
+      } catch (e) { return null; }
+    }
+
+    async function dbPut(key, val) {
+      try {
+        const db = await openDB();
+        await new Promise((res, rej) => {
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          const r = tx.objectStore(STORE_NAME).put(val, key);
+          r.onsuccess = () => res();
+          r.onerror = () => rej(r.error);
+        });
+      } catch (e) {}
+    }
+
+    /* ================= ESTADO GLOBAL ================= */
+    let profiles = [];
+    let currentProfileId = null;
+    let selectedGameIndex = 0;
+    let activeFilter = 'todos';
+    let searchQuery = '';
+    let viewMode = 'carousel'; // 'carousel' | 'grid'
+    let editingGameId = null;
+    let importMode = 'merge';
+
+    let settings = {
+      mute: false,
+      sfxVolume: 50,
+      musicVolume: 35,
+      autoMute: true,
+      tvMode: false,
+      bootStyle: 'xbox3d',
+      fxSnow: true,
+      fxSanta: true,
+      fxLights: true,
+      fxFireworks: false,
+      fxKings: false
+    };
+
+    function getActiveProfile() {
+      return profiles.find(p => p.id === currentProfileId) || null;
+    }
+
+    function ensureProfileSchema(p) {
+      if (!Array.isArray(p.games) || !p.games.length) {
+        p.games = JSON.parse(JSON.stringify(DEFAULT_GAMES));
+      }
+      if (!Array.isArray(p.collections)) p.collections = [];
+      if (!Array.isArray(p.achievements)) p.achievements = [];
+      if (!p.theme) p.theme = 'navidad';
+      if (!p.pass) {
+        p.pass = {
+          xp: 100, // Misión 1 (Abre Nova Play) auto-iniciada
+          claimed: [],
+          completedMissions: ['m1'],
+          minutesPlayed: 0,
+          gamesOpened: 0,
+          gamesAdded: 0,
+          openedGTA: false,
+          openedForza: false,
+          createdProfile: false,
+          uploadedWallpaper: false,
+          goldenFrame: false,
+          title: ''
+        };
+      }
+    }
+
+    async function saveAll() {
+      await dbPut('profiles', profiles);
+      await dbPut('settings', settings);
+    }
+
+    async function loadInitialData() {
+      const savedSettings = await dbGet('settings');
+      if (savedSettings) settings = Object.assign(settings, savedSettings);
+
+      let data = await dbGet('profiles');
+      let source = '';
+      if (Array.isArray(data) && data.length > 0) {
+        source = 'IndexedDB detectado';
+      } else {
+        for (const k of ['nova_ps5_profiles', 'nova_play_profiles', 'nova_profiles']) {
+          try {
+            const raw = JSON.parse(localStorage.getItem(k) || 'null');
+            if (Array.isArray(raw) && raw.length > 0) {
+              data = raw;
+              source = `Migrado desde ${k}`;
+              await dbPut('profiles', data);
+              break;
+            }
+          } catch (e) {}
+        }
+      }
+      profiles = Array.isArray(data) ? data : [];
+      profiles.forEach(ensureProfileSchema);
+      return source;
+    }
+
+    /* ================= WEB AUDIO: SFX & MÚSICA ================= */
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      return audioCtx;
+    }
+
+    function playTone(freq, dur = 0.08, type = 'sine', volScale = 1) {
+      if (settings.mute) return;
+      try {
+        const ctx = getAudioCtx();
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = type;
+        o.frequency.value = freq;
+        const v = (settings.sfxVolume / 100) * 0.12 * volScale;
+        g.gain.setValueAtTime(v, ctx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + dur);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(); o.stop(ctx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    const SFX = {
+      move: () => playTone(520, 0.05, 'triangle', 0.7),
+      ok: () => { playTone(660, 0.08, 'sine'); setTimeout(() => playTone(880, 0.12, 'sine'), 65); },
+      ach: () => { playTone(587, 0.12, 'triangle'); setTimeout(() => playTone(784, 0.14, 'triangle'), 90); setTimeout(() => playTone(1046, 0.22, 'sine'), 180); },
+      confetti: () => { [440, 554, 659, 880, 1108].forEach((f, i) => setTimeout(() => playTone(f, 0.1, 'square', 0.5), i * 45)); }
+    };
+
+    const TRACKS = [
+      { name: 'Lo-Fi Chill', notes: [261, 329, 392, 493, 392, 329] },
+      { name: 'Synthwave Nocturno', notes: [196, 233, 293, 349, 293, 233] },
+      { name: 'Ambient Consola', notes: [220, 261, 329, 392, 329, 261] },
+      { name: 'Midnight Fireworks', notes: [392, 493, 587, 784, 659, 587], lockedLv: 4 }
+    ];
+    let musicPlaying = false;
+    let currentTrackIdx = 0;
+    let musicInterval = null;
+    let customAudioEl = null;
+
+    function toggleMusicPlay() {
+      if (musicPlaying) stopMusic();
+      else startMusic();
+    }
+
+    function startMusic() {
+      const tr = TRACKS[currentTrackIdx];
+      if (tr && tr.lockedLv && !hasClaimedLv(tr.lockedLv)) {
+        toast('🔒 Pista bloqueada', 'Desbloquéala en el Pase 01 (Nivel 4)');
+        return;
+      }
+      musicPlaying = true;
+      document.getElementById('mp-play-btn').textContent = '⏸';
+      document.getElementById('mini-player').classList.remove('hidden-view');
+      if (customAudioEl && currentTrackIdx === -1) {
+        customAudioEl.volume = settings.mute ? 0 : settings.musicVolume / 100;
+        customAudioEl.play().catch(() => {});
+        return;
+      }
+      document.getElementById('mp-track-name').textContent = tr.name;
+      let step = 0;
+      if (musicInterval) clearInterval(musicInterval);
+      musicInterval = setInterval(() => {
+        if (!musicPlaying || settings.mute) return;
+        const f = tr.notes[step % tr.notes.length];
+        try {
+          const ctx = getAudioCtx();
+          const o = ctx.createOscillator();
+          const g = ctx.createGain();
+          o.type = currentTrackIdx === 1 ? 'sawtooth' : 'sine';
+          o.frequency.value = f;
+          const v = (settings.musicVolume / 100) * 0.05;
+          g.gain.setValueAtTime(v, ctx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.55);
+          o.connect(g); g.connect(ctx.destination);
+          o.start(); o.stop(ctx.currentTime + 0.58);
+        } catch (e) {}
+        step++;
+      }, 650);
+    }
+
+    function stopMusic() {
+      musicPlaying = false;
+      document.getElementById('mp-play-btn').textContent = '▶';
+      if (musicInterval) clearInterval(musicInterval);
+      if (customAudioEl) customAudioEl.pause();
+    }
+
+    function selectMusicTrack(idx) {
+      stopMusic();
+      currentTrackIdx = idx;
+      startMusic();
+    }
+
+    function nextMusicTrack() {
+      selectMusicTrack((currentTrackIdx + 1) % TRACKS.length);
+    }
+
+    document.getElementById('music-file-input').addEventListener('change', (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      stopMusic();
+      if (customAudioEl) URL.revokeObjectURL(customAudioEl.src);
+      customAudioEl = new Audio(URL.createObjectURL(f));
+      customAudioEl.loop = true;
+      currentTrackIdx = -1;
+      document.getElementById('mp-track-name').textContent = f.name.replace(/\.[^/.]+$/, '');
+      startMusic();
+      e.target.value = '';
+    });
+
+    /* ================= TOAST & LOGROS ================= */
+    function toast(title, sub = '') {
+      const box = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = 'glass rounded-2xl px-4 py-3 border border-cyan-400/40 shadow-2xl hero-fade min-w-[230px]';
+      el.innerHTML = `<p class="text-xs font-bold text-cyan-300">${title}</p>${sub ? `<p class="text-[11px] text-white/80 mt-0.5">${sub}</p>` : ''}`;
+      box.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.4s'; setTimeout(() => el.remove(), 400); }, 3200);
+    }
+
+    function unlockAchievement(id) {
+      const p = getActiveProfile();
+      if (!p) return;
+      if (p.achievements.includes(id)) return;
+      const ach = ACHIEVEMENTS.find(a => a.id === id);
+      if (!ach) return;
+      p.achievements.push(ach.id);
+      SFX.ach();
+      toast(`🏆 Logro: ${ach.name}`, ach.desc);
+      saveAll();
+    }
+
+    /* ================= PASE DE TEMPORADA 01 ================= */
+    function hasClaimedLv(lv) {
+      const p = getActiveProfile();
+      return Boolean(p && p.pass && p.pass.claimed.includes(lv));
+    }
+
+    function calcPassLevel(xp) {
+      let lv = 1;
+      for (const r of PASS_REWARDS) {
+        if (xp >= r.xpReq) lv = r.lv;
+      }
+      return lv;
+    }
+
+    function checkMissions() {
+      const p = getActiveProfile();
+      if (!p) return;
+      let changed = false;
+      PASS_MISSIONS.forEach(m => {
+        if (!p.pass.completedMissions.includes(m.id) && m.check(p)) {
+          p.pass.completedMissions.push(m.id);
+          p.pass.xp += m.xp;
+          toast(`🎯 Misión completada`, `${m.title} (+${m.xp} XP)`);
+          SFX.ach();
+          changed = true;
+        }
+      });
+      if (changed) saveAll();
+      updatePassBadges();
+    }
+
+    function updatePassBadges() {
+      const p = getActiveProfile();
+      if (!p) return;
+      const lv = calcPassLevel(p.pass.xp);
+      document.getElementById('top-pass-lv').textContent = `Nv ${lv}`;
+      document.getElementById('session-timer-badge').textContent = `⏱ ${Math.floor(p.pass.minutesPlayed || 0)} min`;
+
+      const av = document.getElementById('active-avatar');
+      av.classList.toggle('avatar-gold-frame', Boolean(p.pass.goldenFrame || hasClaimedLv(7)));
+
+      const titleEl = document.getElementById('active-title');
+      if (hasClaimedLv(12)) {
+        titleEl.textContent = 'Leyenda de Invierno';
+        titleEl.classList.remove('hidden-view');
+      } else if (hasClaimedLv(11)) {
+        titleEl.textContent = 'Reyes Magos';
+        titleEl.classList.remove('hidden-view');
+      } else if (hasClaimedLv(1)) {
+        titleEl.textContent = '2027 Ready';
+        titleEl.classList.remove('hidden-view');
+      } else {
+        titleEl.classList.add('hidden-view');
+      }
+    }
+
+    function openPassModal() {
+      checkMissions();
+      renderPassModal();
+      document.getElementById('pass-modal').classList.remove('hidden-view');
+    }
+    function closePassModal() { document.getElementById('pass-modal').classList.add('hidden-view'); }
+
+    function demoAdd5Minutes() {
+      const p = getActiveProfile();
+      if (!p) return;
+      p.pass.minutesPlayed = (p.pass.minutesPlayed || 0) + 5;
+      checkMissions();
+      renderPassModal();
+      toast('⏱ Demo', '+5 min agregados al contador de temporada');
+    }
+
+    function claimPassReward(lv) {
+      const p = getActiveProfile();
+      if (!p) return;
+      const r = PASS_REWARDS.find(x => x.lv === lv);
+      if (!r || p.pass.xp < r.xpReq || p.pass.claimed.includes(lv)) return;
+      p.pass.claimed.push(lv);
+
+      // Aplicar recompensa al instante
+      if (lv === 2) { p.pass.xp += 100; setAccent('#facc15'); }
+      if (lv === 3) SFX.confetti();
+      if (lv === 6) { settings.fxLights = true; }
+      if (lv === 7) p.pass.goldenFrame = true;
+      if (lv === 8 && !p.collections.includes('Fin de Año')) p.collections.push('Fin de Año');
+      if (lv === 9) setAccent('#a855f7');
+      if (lv === 10) settings.fxKings = true;
+      if (lv === 12) { p.pass.title = 'Leyenda de Invierno'; setProfileTheme('royal'); }
+
+      unlockAchievement('pass_claim');
+      saveAll();
+      applyVisuals();
+      updatePassBadges();
+      renderFilters();
+      renderPassModal();
+      toast(`🎁 Recompensa Nv ${lv}`, r.name);
+      SFX.confetti();
+    }
+
+    function renderPassModal() {
+      const p = getActiveProfile();
+      if (!p) return;
+      const lv = calcPassLevel(p.pass.xp);
+      document.getElementById('pass-level-num').textContent = lv;
+      document.getElementById('pass-xp-text').textContent = `${p.pass.xp} XP • ${Math.floor(p.pass.minutesPlayed || 0)} min jugados`;
+      const pct = Math.min(100, Math.round((p.pass.xp / 1600) * 100));
+      document.getElementById('pass-xp-bar').style.width = pct + '%';
+
+      const rwEl = document.getElementById('pass-rewards-list');
+      rwEl.innerHTML = '';
+      PASS_REWARDS.forEach(r => {
+        const claimed = p.pass.claimed.includes(r.lv);
+        const unlocked = p.pass.xp >= r.xpReq;
+        const row = document.createElement('div');
+        row.className = `flex items-center justify-between gap-2 p-2.5 rounded-xl border ${claimed ? 'bg-emerald-500/15 border-emerald-400/40' : unlocked ? 'bg-amber-500/15 border-amber-400/50' : 'bg-white/5 border-white/10'}`;
+        row.innerHTML = `
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="text-xl">${r.icon}</span>
+            <div class="min-w-0">
+              <p class="text-xs font-bold truncate">Nv ${r.lv} • ${r.name}</p>
+              <p class="text-[10px] text-white/55">${r.xpReq} XP</p>
+            </div>
+          </div>
+          ${claimed
+            ? `<span class="text-[10px] font-bold text-emerald-300 px-2.5 py-1 rounded-full bg-emerald-500/20 whitespace-nowrap">✓ Reclamado</span>`
+            : unlocked
+              ? `<button onclick="claimPassReward(${r.lv})" class="text-[11px] font-bold bg-amber-400 text-black px-3 py-1 rounded-full hover:bg-amber-300 cursor-pointer whitespace-nowrap">Reclamar</button>`
+              : `<span class="text-[10px] text-white/40 whitespace-nowrap">🔒 Bloqueado</span>`
+          }
+        `;
+        rwEl.appendChild(row);
+      });
+
+      const msEl = document.getElementById('pass-missions-list');
+      msEl.innerHTML = '';
+      PASS_MISSIONS.forEach((m, i) => {
+        const done = p.pass.completedMissions.includes(m.id);
+        const row = document.createElement('div');
+        row.className = `flex items-center justify-between gap-2 p-2.5 rounded-xl border ${done ? 'bg-cyan-500/15 border-cyan-400/40' : 'bg-white/5 border-white/10'}`;
+        row.innerHTML = `
+          <div class="min-w-0">
+            <p class="text-xs font-semibold truncate">${i + 1}. ${m.title}</p>
+            <p class="text-[10px] text-amber-300">+${m.xp} XP</p>
+          </div>
+          <span class="text-[10px] font-bold ${done ? 'text-cyan-300' : 'text-white/45'} whitespace-nowrap">${done ? '✓ Lista' : 'En progreso'}</span>
+        `;
+        msEl.appendChild(row);
+      });
+    }
+
+    // Temporizador real de sesión (cada 60s suma 1 min al perfil activo)
+    setInterval(() => {
+      const p = getActiveProfile();
+      if (!p) return;
+      p.pass.minutesPlayed = (p.pass.minutesPlayed || 0) + 1;
+      checkMissions();
+      saveAll();
+    }, 60000);
+
+    /* ================= EFECTOS VISUALES (CANVAS & DOM) ================= */
+    const fxCanvas = document.getElementById('fx-canvas');
+    const fxCtx = fxCanvas.getContext('2d');
+    let snowflakes = [];
+    let fireworks = [];
+
+    function resizeFx() {
+      fxCanvas.width = window.innerWidth;
+      fxCanvas.height = window.innerHeight;
+      snowflakes = Array.from({ length: 75 }, () => ({
+        x: Math.random() * fxCanvas.width,
+        y: Math.random() * fxCanvas.height,
+        r: Math.random() * 2.8 + 1.2,
+        speed: Math.random() * 1.3 + 0.45,
+        drift: Math.random() * 0.6 - 0.3
+      }));
+    }
+    window.addEventListener('resize', resizeFx);
+    resizeFx();
+
+    // Generar luces navideñas
+    (function buildGarland() {
+      const bar = document.getElementById('garland-bar');
+      const colors = ['#ef4444', '#22c55e', '#facc15', '#38bdf8', '#f472b6'];
+      for (let i = 0; i < 28; i++) {
+        const b = document.createElement('div');
+        b.className = 'bulb';
+        b.style.color = colors[i % colors.length];
+        b.style.background = colors[i % colors.length];
+        b.style.animationDelay = (i * 0.14) + 's';
+        bar.appendChild(b);
+      }
+    })();
+
+    function fxLoop() {
+      fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+
+      if (settings.fxSnow) {
+        snowflakes.forEach(f => {
+          f.y += f.speed; f.x += f.drift;
+          if (f.y > fxCanvas.height) { f.y = -5; f.x = Math.random() * fxCanvas.width; }
+          if (f.x > fxCanvas.width) f.x = 0;
+          if (f.x < 0) f.x = fxCanvas.width;
+          fxCtx.fillStyle = `rgba(255,255,255,${(0.45 + (f.r / 4) * 0.45).toFixed(2)})`;
+          fxCtx.beginPath(); fxCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2); fxCtx.fill();
+        });
+      }
+
+      if (settings.fxFireworks) {
+        if (Math.random() < 0.04) {
+          const cx = Math.random() * fxCanvas.width;
+          const cy = Math.random() * (fxCanvas.height * 0.48);
+          const color = ['#fbbf24', '#38bdf8', '#f472b6', '#34d399', '#ef4444'][Math.floor(Math.random() * 5)];
+          for (let i = 0; i < 22; i++) {
+            const ang = (Math.PI * 2 / 22) * i;
+            const spd = Math.random() * 2.5 + 0.8;
+            fireworks.push({ x: cx, y: cy, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, alpha: 1, color });
+          }
+        }
+        fireworks = fireworks.filter(p => p.alpha > 0.03);
+        fireworks.forEach(p => {
+          p.x += p.vx; p.y += p.vy; p.vy += 0.03; p.alpha -= 0.015;
+          fxCtx.globalAlpha = Math.max(0, p.alpha);
+          fxCtx.fillStyle = p.color;
+          fxCtx.beginPath(); fxCtx.arc(p.x, p.y, 2.3, 0, Math.PI * 2); fxCtx.fill();
+        });
+        fxCtx.globalAlpha = 1;
+      }
+
+      requestAnimationFrame(fxLoop);
+    }
+    requestAnimationFrame(fxLoop);
+
+    function applyVisuals() {
+      const p = getActiveProfile();
+      const tKey = p ? p.theme : 'navidad';
+      document.getElementById('garland-bar').classList.toggle('hidden-view', !settings.fxLights);
+      document.getElementById('santa-layer').classList.toggle('hidden-view', !settings.fxSanta);
+      document.getElementById('kings-layer').classList.toggle('hidden-view', !settings.fxKings);
+      document.getElementById('retro-grid').classList.toggle('hidden-view', tKey !== 'retro');
+      document.body.classList.toggle('tv-mode', Boolean(settings.tvMode));
+
+      const mapIds = {
+        'opt-fx-snow': settings.fxSnow,
+        'opt-fx-santa': settings.fxSanta,
+        'opt-fx-lights': settings.fxLights,
+        'opt-fx-fireworks': settings.fxFireworks,
+        'opt-fx-kings': settings.fxKings,
+        'opt-tv-mode': settings.tvMode
+      };
+      for (const [id, val] of Object.entries(mapIds)) {
+        const el = document.getElementById(id);
+        if (el) el.checked = Boolean(val);
+      }
+      document.getElementById('opt-boot-style').value = settings.bootStyle || 'xbox3d';
+    }
+
+    function updateFxSettings() {
+      settings.fxSnow = document.getElementById('opt-fx-snow').checked;
+      settings.fxSanta = document.getElementById('opt-fx-santa').checked;
+      settings.fxLights = document.getElementById('opt-fx-lights').checked;
+      settings.fxFireworks = document.getElementById('opt-fx-fireworks').checked;
+      settings.fxKings = document.getElementById('opt-fx-kings').checked;
+      settings.tvMode = document.getElementById('opt-tv-mode').checked;
+      applyVisuals();
+      saveAll();
+    }
+
+    function updateAudioSettings() {
+      settings.musicVolume = Number(document.getElementById('opt-music-vol').value);
+      settings.sfxVolume = Number(document.getElementById('opt-sfx-vol').value);
+      settings.mute = document.getElementById('opt-mute').checked;
+      settings.autoMute = document.getElementById('opt-automute').checked;
+      if (customAudioEl) customAudioEl.volume = settings.mute ? 0 : settings.musicVolume / 100;
+      saveAll();
+    }
+
+    function setAccent(color) {
+      document.documentElement.style.setProperty('--accent', color);
+      document.documentElement.style.setProperty('--accent-glow', color + '73');
+    }
+
+    function setProfileTheme(themeKey) {
+      const p = getActiveProfile();
+      if (!p) return;
+      if (themeKey === 'royal' && !hasClaimedLv(12)) {
+        toast('🔒 Tema bloqueado', 'Alcanza Nivel 12 del Pase 01');
+        return;
+      }
+      p.theme = themeKey;
+      const accents = {
+        navidad: '#ef4444', anonuevo: '#facc15', nova: '#00d2ff',
+        xbox: '#10b981', cyberpunk: '#d946ef', retro: '#f43f5e', royal: '#a855f7'
+      };
+      setAccent(accents[themeKey] || '#00d2ff');
+      if (themeKey === 'navidad') { settings.fxSnow = true; settings.fxSanta = true; settings.fxLights = true; }
+      if (themeKey === 'anonuevo') { settings.fxFireworks = true; }
+      if (themeKey === 'royal') { settings.fxKings = true; settings.fxFireworks = true; }
+      applyVisuals();
+      saveAll();
+      SFX.ok();
+    }
+
+    /* ================= SPLASH / BOOT ================= */
+    let splashTimer = null;
+    function skipSplash() {
+      if (splashTimer) clearTimeout(splashTimer);
+      const sp = document.getElementById('splash');
+      sp.style.opacity = '0';
+      sp.style.visibility = 'hidden';
+      if (document.getElementById('dashboard-view').classList.contains('hidden-view')) {
+        showProfilesView();
+      }
+    }
+    function replayBoot() {
+      const sp = document.getElementById('splash');
+      sp.style.opacity = '1';
+      sp.style.visibility = 'visible';
+      splashTimer = setTimeout(skipSplash, settings.bootStyle === 'rapido' ? 500 : 2100);
+    }
+    function updateBootStyle() {
+      settings.bootStyle = document.getElementById('opt-boot-style').value;
+      saveAll();
+    }
+
+    /* ================= PERFILES ================= */
+    function showProfilesView() {
+      document.getElementById('dashboard-view').classList.add('hidden-view');
+      document.getElementById('profiles-view').classList.remove('hidden-view');
+      renderProfiles();
+    }
+
+    function renderProfiles() {
+      const grid = document.getElementById('profiles-grid');
+      grid.innerHTML = '';
+      profiles.forEach(p => {
+        ensureProfileSchema(p);
+        const w = document.createElement('div');
+        w.className = 'relative group';
+        w.innerHTML = `
+          <button onclick="deleteProfile(event,'${p.id}')" title="Eliminar"
+            class="absolute -top-2 -right-2 z-10 w-8 h-8 rounded-full bg-red-600/90 hover:bg-red-500 text-white text-xs font-bold opacity-0 group-hover:opacity-100 transition cursor-pointer shadow-lg">✕</button>
+          <button onclick="selectProfile('${p.id}')" class="w-36 flex flex-col items-center cursor-pointer transition transform hover:scale-105">
+            <div class="w-24 h-24 rounded-full overflow-hidden border-2 border-white/25 group-hover:border-cyan-400 shadow-2xl mb-2.5 bg-slate-800 ${p.pass.goldenFrame ? 'avatar-gold-frame' : ''}">
+              <img src="${p.avatar}" class="w-full h-full object-cover" />
+            </div>
+            <span class="font-semibold text-sm text-white/90 truncate w-full text-center">${p.name}</span>
+          </button>`;
+        grid.appendChild(w);
+      });
+      if (profiles.length < 5) {
+        const add = document.createElement('button');
+        add.onclick = openProfileModal;
+        add.className = 'w-36 flex flex-col items-center cursor-pointer transition transform hover:scale-105';
+        add.innerHTML = `
+          <div class="w-24 h-24 rounded-full border-2 border-dashed border-white/30 hover:border-cyan-400 flex items-center justify-center text-3xl text-white/60 mb-2.5 bg-white/5">+</div>
+          <span class="text-xs text-white/65">Añadir (${profiles.length}/5)</span>`;
+        grid.appendChild(add);
+      }
+    }
+
+    async function deleteProfile(e, id) {
+      e.stopPropagation();
+      const p = profiles.find(x => x.id === id);
+      if (!p) return;
+      if (confirm(`¿Eliminar el perfil "${p.name}"?`)) {
+        profiles = profiles.filter(x => x.id !== id);
+        if (currentProfileId === id) currentProfileId = null;
+        await saveAll();
+        renderProfiles();
+      }
+    }
+
+    function openProfileModal() { document.getElementById('profile-modal').classList.remove('hidden-view'); }
+    function closeProfileModal() {
+      document.getElementById('profile-modal').classList.add('hidden-view');
+      document.getElementById('p-name').value = '';
+    }
+
+    function compressImage(file, maxW = 900) {
+      return new Promise((resolve) => {
+        if (!file) return resolve('');
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxW / img.width);
+            const c = document.createElement('canvas');
+            c.width = img.width * scale; c.height = img.height * scale;
+            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+            resolve(c.toDataURL('image/jpeg', 0.8));
+          };
+          img.onerror = () => resolve(e.target.result);
+          img.src = e.target.result;
+        };
+        reader.onerror = () => resolve('');
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function saveNewProfile() {
+      const name = document.getElementById('p-name').value.trim();
+      if (!name) return alert('Ponle un nombre a tu perfil.');
+      const avFile = document.getElementById('p-avatar-file').files[0];
+      const bgFile = document.getElementById('p-bg-file').files[0];
+      const avatar = (await compressImage(avFile, 256)) || `https://api.dicebear.com/9.x/shapes/svg?seed=${encodeURIComponent(name)}`;
+      const wallpaper = await compressImage(bgFile, 1280);
+      const np = { id: 'p_' + Date.now(), name, avatar, wallpaper, theme: 'navidad', games: JSON.parse(JSON.stringify(DEFAULT_GAMES)), collections: [], achievements: [] };
+      ensureProfileSchema(np);
+      profiles.push(np);
+      if (profiles.length >= 2) {
+        profiles.forEach(pr => { pr.pass.createdProfile = true; });
+      }
+      await saveAll();
+      closeProfileModal();
+      renderProfiles();
+      if (profiles.length >= 2) unlockAchievement('multiprofile');
+    }
+
+    function selectProfile(id) {
+      currentProfileId = id;
+      const p = getActiveProfile();
+      if (!p) return;
+      ensureProfileSchema(p);
+      selectedGameIndex = 0;
+      document.getElementById('active-name').textContent = p.name;
+      document.getElementById('active-avatar').src = p.avatar;
+      document.getElementById('profiles-view').classList.add('hidden-view');
+      document.getElementById('dashboard-view').classList.remove('hidden-view');
+      unlockAchievement('first_boot');
+      checkMissions();
+      updatePassBadges();
+      applyVisuals();
+      renderFilters();
+      renderGames();
+      updateHero();
+      SFX.ok();
+    }
+
+    /* ================= FILTROS, COLECCIONES & JUEGOS ================= */
+    function getFilteredGames() {
+      const p = getActiveProfile();
+      if (!p) return [];
+      let list = [...p.games];
+      if (activeFilter === 'favoritos') list = list.filter(g => g.favorite);
+      else if (activeFilter === 'recientes') list = list.filter(g => (g.plays || 0) > 0).sort((a, b) => (b.lastPlayed || 0) - (a.lastPlayed || 0));
+      else if (activeFilter !== 'todos') list = list.filter(g => g.collection === activeFilter);
+      if (searchQuery) list = list.filter(g => g.name.toLowerCase().includes(searchQuery.toLowerCase()));
+      return list;
+    }
+
+    function renderFilters() {
+      const p = getActiveProfile();
+      if (!p) return;
+      const bar = document.getElementById('filters-bar');
+      bar.innerHTML = '';
+      const base = [
+        { id: 'todos', label: 'Todos' },
+        { id: 'favoritos', label: '⭐ Favoritos' },
+        { id: 'recientes', label: '⏱ Recientes' },
+        ...p.collections.map(c => ({ id: c, label: `📁 ${c}` }))
+      ];
+      base.forEach(f => {
+        const b = document.createElement('button');
+        const active = activeFilter === f.id;
+        b.className = `px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap cursor-pointer transition ${active ? 'bg-white text-black' : 'glass text-white/75 hover:bg-white/15'}`;
+        b.textContent = f.label;
+        b.onclick = () => { activeFilter = f.id; selectedGameIndex = 0; renderFilters(); renderGames(); updateHero(); SFX.move(); };
+        bar.appendChild(b);
+      });
+    }
+
+    function onSearchChange() {
+      searchQuery = document.getElementById('search-input').value.trim();
+      selectedGameIndex = 0;
+      renderGames(); updateHero();
+    }
+
+    function toggleViewMode() {
+      viewMode = viewMode === 'carousel' ? 'grid' : 'carousel';
+      document.getElementById('view-toggle-btn').textContent = viewMode === 'carousel' ? '⊞ Cuadrícula' : '▭ Carrusel';
+      document.getElementById('games-carousel').classList.toggle('hidden-view', viewMode !== 'carousel');
+      document.getElementById('games-grid').classList.toggle('hidden-view', viewMode !== 'grid');
+      renderGames();
+    }
+
+    function renderGames() {
+      const list = getFilteredGames();
+      const strip = document.getElementById('games-carousel');
+      const grid = document.getElementById('games-grid');
+      strip.innerHTML = ''; grid.innerHTML = '';
+      if (selectedGameIndex >= list.length) selectedGameIndex = Math.max(0, list.length - 1);
+
+      let activeTile = null;
+      list.forEach((g, idx) => {
+        const isActive = idx === selectedGameIndex;
+        const inner = g.cover
+          ? `<img src="${g.cover}" class="w-full h-full object-cover" /><div class="absolute inset-x-0 bottom-0 p-2 bg-gradient-to-t from-black/90 to-transparent flex items-center justify-between gap-1"><p class="text-xs font-bold truncate">${g.name}</p>${g.favorite ? '<span class="text-amber-400 text-xs">★</span>' : ''}</div>`
+          : `<div class="w-full h-full flex items-end justify-between p-3"><p class="font-bold text-sm leading-tight drop-shadow">${g.name}</p>${g.favorite ? '<span class="text-amber-400 text-xs">★</span>' : ''}</div>`;
+
+        const tile = document.createElement('div');
+        tile.className = (viewMode === 'carousel' ? 'game-tile' : 'grid-tile') + (isActive ? ' active' : '');
+        if (!g.cover) tile.style.background = g.gradient || 'linear-gradient(135deg,#0f172a,#1e293b)';
+        tile.innerHTML = inner;
+        tile.onclick = () => {
+          if (selectedGameIndex === idx) launchSelectedGame();
+          else { selectedGameIndex = idx; renderGames(); updateHero(); SFX.move(); }
+        };
+        if (isActive) activeTile = tile;
+        if (viewMode === 'carousel') strip.appendChild(tile);
+        else grid.appendChild(tile);
+      });
+
+      if (activeTile && viewMode === 'carousel') {
+        activeTile.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      }
+      document.getElementById('game-counter').textContent = `${list.length ? selectedGameIndex + 1 : 0} / ${list.length} juegos`;
+    }
+
+    document.getElementById('games-carousel').addEventListener('wheel', (e) => {
+      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+        e.preventDefault();
+        e.currentTarget.scrollLeft += e.deltaY;
+      }
+    }, { passive: false });
+
+    function updateHero() {
+      const p = getActiveProfile();
+      const list = getFilteredGames();
+      const g = list[selectedGameIndex];
+      if (!g) {
+        document.getElementById('hero-title').textContent = 'Sin juegos aquí';
+        document.getElementById('hero-subtitle').textContent = 'Cambia el filtro o añade un juego web.';
+        return;
+      }
+      document.getElementById('hero-title').textContent = g.name;
+      document.getElementById('hero-subtitle').textContent = g.notes || g.subtitle || 'Listo para abrirse desde tu navegador.';
+      document.getElementById('hero-badge').textContent = g.badge || 'WEB GAME';
+      document.getElementById('hero-plays').textContent = `${g.plays || 0} aperturas`;
+      document.getElementById('fav-btn').textContent = g.favorite ? '★' : '☆';
+      document.getElementById('fav-btn').classList.toggle('text-amber-400', Boolean(g.favorite));
+
+      const colBadge = document.getElementById('hero-col-badge');
+      if (g.collection) { colBadge.textContent = `📁 ${g.collection}`; colBadge.classList.remove('hidden-view'); }
+      else colBadge.classList.add('hidden-view');
+
+      const bg = document.getElementById('hero-bg');
+      if (g.cover) bg.style.backgroundImage = `url('${g.cover}')`;
+      else if (p && p.wallpaper) bg.style.backgroundImage = `url('${p.wallpaper}')`;
+      else bg.style.backgroundImage = g.gradient || 'linear-gradient(135deg,#06080f,#0f1c38)';
+
+      document.getElementById('delete-game-btn').classList.toggle('hidden-view', Boolean(g.isDefault));
+    }
+
+    function launchSelectedGame() {
+      const p = getActiveProfile();
+      const g = getFilteredGames()[selectedGameIndex];
+      if (!p || !g || !g.url) return;
+      g.plays = (g.plays || 0) + 1;
+      g.lastPlayed = Date.now();
+      p.pass.gamesOpened = (p.pass.gamesOpened || 0) + 1;
+      const lower = g.name.toLowerCase();
+      if (lower.includes('gta')) p.pass.openedGTA = true;
+      if (lower.includes('forza')) p.pass.openedForza = true;
+      if (settings.autoMute && musicPlaying) stopMusic();
+      unlockAchievement('first_game');
+      checkMissions();
+      saveAll();
+      updateHero();
+      SFX.ok();
+      window.open(g.url, '_blank');
+    }
+
+    function toggleFavoriteSelected() {
+      const g = getFilteredGames()[selectedGameIndex];
+      if (!g) return;
+      g.favorite = !g.favorite;
+      if (g.favorite) unlockAchievement('favoriter');
+      saveAll(); renderGames(); updateHero(); SFX.move();
+    }
+
+    function createCollectionPrompt() { document.getElementById('collection-modal').classList.remove('hidden-view'); }
+    function closeCollectionModal() { document.getElementById('collection-modal').classList.add('hidden-view'); }
+    function saveNewCollection() {
+      const p = getActiveProfile();
+      const name = document.getElementById('col-name-input').value.trim();
+      if (!p || !name) return;
+      if (!p.collections.includes(name)) p.collections.push(name);
+      document.getElementById('col-name-input').value = '';
+      closeCollectionModal(); saveAll(); renderFilters();
+    }
+
+    function populateCollectionSelect(selected = '') {
+      const p = getActiveProfile();
+      const sel = document.getElementById('g-collection');
+      sel.innerHTML = `<option value="">Ninguna</option>` + (p ? p.collections.map(c => `<option value="${c}" ${c === selected ? 'selected' : ''}>${c}</option>`).join('') : '');
+    }
+
+    function openAddGameModal() {
+      editingGameId = null;
+      document.getElementById('game-modal-title').textContent = 'Añadir juego web';
+      document.getElementById('g-name').value = '';
+      document.getElementById('g-url').value = '';
+      document.getElementById('g-notes').value = '';
+      document.getElementById('g-fav').checked = false;
+      populateCollectionSelect('');
+      document.getElementById('game-modal').classList.remove('hidden-view');
+    }
+    function openEditGameModal() {
+      const g = getFilteredGames()[selectedGameIndex];
+      if (!g) return;
+      editingGameId = g.id;
+      document.getElementById('game-modal-title').textContent = 'Editar juego';
+      document.getElementById('g-name').value = g.name;
+      document.getElementById('g-url').value = g.url;
+      document.getElementById('g-notes').value = g.notes || '';
+      document.getElementById('g-fav').checked = Boolean(g.favorite);
+      populateCollectionSelect(g.collection || '');
+      document.getElementById('game-modal').classList.remove('hidden-view');
+    }
+    function closeGameModal() { document.getElementById('game-modal').classList.add('hidden-view'); }
+
+    async function saveGameModal() {
+      const p = getActiveProfile();
+      const name = document.getElementById('g-name').value.trim();
+      let url = document.getElementById('g-url').value.trim();
+      if (!name || !url) return alert('Pon el nombre y el link.');
+      if (!url.startsWith('http')) url = 'https://' + url;
+      const notes = document.getElementById('g-notes').value.trim();
+      const favorite = document.getElementById('g-fav').checked;
+      const collection = document.getElementById('g-collection').value;
+      const coverFile = document.getElementById('g-cover-file').files[0];
+      const cover = coverFile ? await compressImage(coverFile, 800) : '';
+
+      if (editingGameId) {
+        const target = p.games.find(x => x.id === editingGameId);
+        if (target) {
+          target.name = name; target.url = url; target.notes = notes;
+          target.favorite = favorite; target.collection = collection;
+          if (cover) target.cover = cover;
+        }
+      } else {
+        p.games.push({
+          id: 'g_' + Date.now(), name, url, notes, favorite, collection,
+          subtitle: notes || 'Añadido a tu biblioteca web.', badge: 'WEB GAME',
+          cover, gradient: 'linear-gradient(135deg,#0284c7,#312e81)', isDefault: false, plays: 0, lastPlayed: 0
+        });
+        p.pass.gamesAdded = (p.pass.gamesAdded || 0) + 1;
+        selectedGameIndex = p.games.length - 1;
+        if (p.games.length >= 5) unlockAchievement('collector_5');
+        checkMissions();
+      }
+      if (favorite) unlockAchievement('favoriter');
+      document.getElementById('g-cover-file').value = '';
+      await saveAll(); closeGameModal(); renderGames(); updateHero(); SFX.ok();
+    }
+
+    async function deleteSelectedGame() {
+      const p = getActiveProfile();
+      const g = getFilteredGames()[selectedGameIndex];
+      if (!p || !g || g.isDefault) return;
+      if (confirm(`¿Eliminar "${g.name}"?`)) {
+        p.games = p.games.filter(x => x.id !== g.id);
+        selectedGameIndex = Math.max(0, selectedGameIndex - 1);
+        await saveAll(); renderGames(); updateHero();
+      }
+    }
+
+    function triggerWallpaperChange() { document.getElementById('wallpaper-input').click(); }
+    document.getElementById('wallpaper-input').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const p = getActiveProfile();
+      if (!p) return;
+      p.wallpaper = await compressImage(file, 1280);
+      p.pass.uploadedWallpaper = true;
+      checkMissions();
+      await saveAll(); updateHero();
+      toast('🎄 Fondo actualizado', 'Misión de fondo navideño completada');
+      e.target.value = '';
+    });
+
+    function triggerCoverChange() { document.getElementById('cover-input').click(); }
+    document.getElementById('cover-input').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const g = getFilteredGames()[selectedGameIndex];
+      if (!g) return;
+      g.cover = await compressImage(file, 800);
+      await saveAll(); renderGames(); updateHero();
+      e.target.value = '';
+    });
+
+    /* ================= GUÍA & STATS ================= */
+    function openGuide() { renderStats(); document.getElementById('guide-panel').classList.remove('hidden-view'); }
+    function closeGuide() { document.getElementById('guide-panel').classList.add('hidden-view'); }
+
+    function setGuideTab(tab) {
+      ['main', 'themes', 'audio', 'stats'].forEach(t => {
+        document.getElementById('gtab-' + t).classList.toggle('hidden-view', t !== tab);
+      });
+      document.querySelectorAll('.guide-tab').forEach(b => {
+        b.classList.toggle('bg-white/15', b.dataset.tab === tab);
+        b.classList.toggle('bg-white/5', b.dataset.tab !== tab);
+      });
+      if (tab === 'stats') renderStats();
+    }
+
+    function renderStats() {
+      const p = getActiveProfile();
+      if (!p) return;
+      const totalOpens = p.games.reduce((s, g) => s + (g.plays || 0), 0);
+      const top3 = [...p.games].sort((a, b) => (b.plays || 0) - (a.plays || 0)).slice(0, 3);
+      document.getElementById('stats-summary').innerHTML = `
+        <p>Total juegos: <strong>${p.games.length}</strong></p>
+        <p>Total aperturas: <strong>${totalOpens}</strong></p>
+        <p>Tiempo Pase 01: <strong>${Math.floor(p.pass.minutesPlayed || 0)} min</strong></p>
+        <p class="pt-1 text-cyan-300 font-semibold">Top 3:</p>
+        ${top3.map((g, i) => `<p class="text-[11px] truncate">${i + 1}. ${g.name} (${g.plays || 0})</p>`).join('')}
+      `;
+      document.getElementById('ach-count').textContent = `${p.achievements.length}/${ACHIEVEMENTS.length}`;
+      document.getElementById('achievements-list').innerHTML = ACHIEVEMENTS.map(a => {
+        const ok = p.achievements.includes(a.id);
+        return `<div class="flex items-center gap-2 ${ok ? 'opacity-100' : 'opacity-40'}">
+          <span>${a.icon}</span><div class="min-w-0"><p class="font-bold truncate">${a.name}</p><p class="text-[10px] text-white/60 truncate">${a.desc}</p></div>
+        </div>`;
+      }).join('');
+    }
+
+    /* ================= BACKUP JSON ================= */
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify({ version: 4, profiles, settings }, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `nova-play-games-v4-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click(); URL.revokeObjectURL(a.href);
+      unlockAchievement('backup');
+      toast('💾 Respaldo exportado', 'Archivo .json guardado');
+    }
+
+    function triggerImportBackup(mode = 'merge') {
+      importMode = mode;
+      document.getElementById('import-json-input').click();
+    }
+    document.getElementById('import-json-input').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        const parsed = JSON.parse(await file.text());
+        const imported = Array.isArray(parsed) ? parsed : (parsed.profiles || []);
+        if (!Array.isArray(imported)) throw new Error('Formato inválido');
+        if (importMode === 'replace') profiles = imported;
+        else {
+          imported.forEach(ip => {
+            if (!profiles.some(ep => ep.id === ip.id)) profiles.push(ip);
+          });
+        }
+        profiles.forEach(ensureProfileSchema);
+        await saveAll(); closeGuide(); showProfilesView();
+        toast('✅ Respaldo importado', `Modo: ${importMode === 'merge' ? 'Fusionar' : 'Reemplazar'}`);
+      } catch (err) { alert('JSON inválido: ' + err.message); }
+      e.target.value = '';
+    });
+
+    /* ================= RELOJ, FULLSCREEN, TECLADO & MANDO ================= */
+    function updateClock() {
+      const d = new Date();
+      document.getElementById('clock').textContent = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    }
+    setInterval(updateClock, 1000); updateClock();
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+      else document.exitFullscreen().catch(() => {});
+    }
+
+    window.addEventListener('keydown', (e) => {
+      const sp = document.getElementById('splash');
+      if (sp.style.visibility !== 'hidden' && sp.style.opacity !== '0') { skipSplash(); return; }
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+      if (e.key.toLowerCase() === 'f') toggleFullscreen();
+      if (e.key === 'Escape') { closeGuide(); closePassModal(); closeGameModal(); closeProfileModal(); closeCollectionModal(); }
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        document.getElementById('guide-panel').classList.contains('hidden-view') ? openGuide() : closeGuide();
+      }
+      if (document.getElementById('dashboard-view').classList.contains('hidden-view')) return;
+      const list = getFilteredGames();
+      if (e.key === 'ArrowRight' && list.length) { selectedGameIndex = (selectedGameIndex + 1) % list.length; renderGames(); updateHero(); SFX.move(); }
+      else if (e.key === 'ArrowLeft' && list.length) { selectedGameIndex = (selectedGameIndex - 1 + list.length) % list.length; renderGames(); updateHero(); SFX.move(); }
+      else if (e.key === 'Enter' && list.length) launchSelectedGame();
+      else if (e.key.toLowerCase() === 'x') openAddGameModal();
+      else if (e.key.toLowerCase() === 'y') showProfilesView();
+    });
+
+    let gpPrev = {};
+    function pollGamepad() {
+      const gp = (navigator.getGamepads ? navigator.getGamepads() : [])[0];
+      const ind = document.getElementById('gamepad-indicator');
+      if (gp) {
+        ind.textContent = `🎮 ${gp.id.split('(')[0].trim().slice(0, 18)}`;
+        ind.className = 'hidden xl:inline-flex items-center gap-1.5 text-[11px] px-3 py-1.5 rounded-full bg-cyan-500/20 text-cyan-300 font-medium';
+        if (getActiveProfile()) unlockAchievement('gamepad');
+        const right = gp.buttons[15]?.pressed || gp.axes[0] > 0.6;
+        const left = gp.buttons[14]?.pressed || gp.axes[0] < -0.6;
+        const a = gp.buttons[0]?.pressed;
+        const x = gp.buttons[2]?.pressed;
+        const y = gp.buttons[3]?.pressed;
+        const start = gp.buttons[9]?.pressed;
+        const list = getFilteredGames();
+        const inDash = !document.getElementById('dashboard-view').classList.contains('hidden-view');
+        if (inDash) {
+          if (right && !gpPrev.right && list.length) { selectedGameIndex = (selectedGameIndex + 1) % list.length; renderGames(); updateHero(); SFX.move(); }
+          if (left && !gpPrev.left && list.length) { selectedGameIndex = (selectedGameIndex - 1 + list.length) % list.length; renderGames(); updateHero(); SFX.move(); }
+          if (a && !gpPrev.a && list.length) launchSelectedGame();
+          if (x && !gpPrev.x) openAddGameModal();
+          if (y && !gpPrev.y) showProfilesView();
+          if (start && !gpPrev.start) document.getElementById('guide-panel').classList.contains('hidden-view') ? openGuide() : closeGuide();
+        }
+        gpPrev = { right, left, a, x, y, start };
+      } else {
+        ind.textContent = '🎮 Sin mando';
+        ind.className = 'hidden xl:inline-flex items-center gap-1.5 text-[11px] px-3 py-1.5 rounded-full bg-white/10 text-white/60 font-medium';
+      }
+      requestAnimationFrame(pollGamepad);
+    }
+    requestAnimationFrame(pollGamepad);
+
+    /* ================= ARRANQUE ================= */
+    window.addEventListener('DOMContentLoaded', async () => {
+      const source = await loadInitialData();
+      applyVisuals();
+      if (source) {
+        const badge = document.getElementById('migration-badge');
+        badge.textContent = `✓ ${source} (${profiles.length} perfil/es)`;
+        badge.classList.remove('hidden-view');
+      }
+      splashTimer = setTimeout(skipSplash, settings.bootStyle === 'rapido' ? 500 : 2100);
+    });
+  </script>
+</body>
+</html>
